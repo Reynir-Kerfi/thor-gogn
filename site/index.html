@@ -76,7 +76,6 @@ footer a{color:inherit}
 .town circle{fill:#0f2350;stroke:#fff;stroke-width:1.5}
 .town text{font:600 13px Inter,sans-serif;fill:#0f1722;paint-order:stroke;stroke:rgba(255,255,255,.85);stroke-width:3.5px}
 :root:not([data-map=land]) .town{display:none}
-:root[data-map=land] .pt .nm{fill:#0f1722;stroke:rgba(255,255,255,.85)}
 .mbig{position:absolute;left:10px;bottom:10px;z-index:3;min-height:48px;padding:0 18px 0 14px;border-radius:999px;border:0;background:#fff;color:#0f1722;font-weight:700;font-size:16px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.25);display:flex;align-items:center;gap:8px}
 .mbig::before{content:'';width:16px;height:16px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M1 6V1h5M10 1h5v5M15 10v5h-5M6 15H1v-5' fill='none' stroke='black' stroke-width='2.2'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M1 6V1h5M10 1h5v5M15 10v5h-5M6 15H1v-5' fill='none' stroke='black' stroke-width='2.2'/%3E%3C/svg%3E") center/contain no-repeat}
 .mbig[aria-pressed=true]{background:var(--navy);color:#fff}
@@ -174,9 +173,12 @@ input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;bac
 .pt.sel text{fill:#fff}
 .pt.big rect{filter:drop-shadow(0 6px 14px rgba(0,0,0,.3))}
 .pt.big .bt{font:800 30px Manrope,sans-serif}
-.pt.big .bs{font:800 17px Manrope,sans-serif}
-.pt.big .bd{font:600 13px Inter,sans-serif;fill:#fff;opacity:.92}
-.pt .nm{font:700 14px Inter,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--sea);stroke-width:4px}
+.pt.big .bs{font:800 16px Manrope,sans-serif}
+.pt.big .bd{font:600 14px Inter,sans-serif;fill:#fff}
+/* kortatexti: valið spjald erfði þjappað stafabil frá stóru tölunni á Sólarhæð (.big), svo stafir runnu saman */
+.map .pt,.map text{letter-spacing:normal;text-rendering:geometricPrecision}
+.pt .nml rect{fill:#fff;stroke:rgba(15,35,80,.25);stroke-width:1;filter:none}
+.pt .nm,.pt.sel .nm{font:600 14px Inter,sans-serif;fill:#0f1722;stroke:none}
 #wbody.loading{opacity:.5}
 .wout{margin:0 0 16px;padding:12px 16px;border-radius:12px;background:light-dark(#fff3cd,#3a2f0b)}
 @media(max-width:900px){.wgrid{grid-template-columns:minmax(0,1fr)}.wgrid .mapbox{min-height:380px}}

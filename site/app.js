@@ -50,6 +50,8 @@ function icon(code,size=64){
  if(thunder)o+=`<path d="M34 40l-7 12h6l-4 10 10-14h-6l4-8z" fill="#ffb703"/>`;
  return `<svg width="${size}" height="${size}" viewBox="0 0 64 64" aria-hidden="true">${o}</svg>`;
 }
+/* staðarnafn á korti: dökkur texti á hvítum borða, svo það sé læsilegt á hvaða bakgrunni sem er */
+const nmLabel=(n,y)=>{const w=Math.round(n.length*8.2+16);return `<g class="nml" transform="translate(0,${y})"><rect x="${-w/2}" y="-13" width="${w}" height="22" rx="11"/><text class="nm" y="3" text-anchor="middle">${esc(n)}</text></g>`};
 const arrow=(d,s=22)=>d==null?'':`<svg width="${s}" height="${s}" viewBox="0 0 24 24" aria-hidden="true" style="transform:rotate(${d+180}deg)"><path d="M12 3l6 16-6-4-6 4z" fill="currentColor"/></svg>`;
 const tStr=v=>{if(v==null)return '–';const r=Math.round(v);return (r<0?'−':'')+Math.abs(r)+'°'};
 const windWord=w=>w<4?'Hægur vindur':w<8?'Gola':w<11?'Kaldi':w<14?'Stinningskaldi':w<18?'Allhvasst':w<21?'Hvassviðri':w<25?'Stormur':'Rok';
@@ -278,18 +280,18 @@ const wx={map:null,
   cand.sort((a,b)=>kmD([wp.lon,wp.lat],[L.p[a].lo,L.p[a].la])-kmD([wp.lon,wp.lat],[L.p[b].lo,L.p[b].la]));
   const order=[sel,...cand.filter(x=>x!==sel)];
   for(const pi of order){const p=L.p[pi];const T=val(p,'T',i);if(T==null&&pi!==sel)continue;
-   const [x,y]=m.proj([p.lo,p.la]);const sx=x*k,sy=y*k;const named=pi===sel||k>=4;const hw=pi===sel?156:named?Math.max(58,p.n.length*7.6):58,hh2=pi===sel?120:named?54:32;
+   const [x,y]=m.proj([p.lo,p.la]);const sx=x*k,sy=y*k;const named=pi===sel||k>=4;const hw=pi===sel?180:named?Math.max(58,p.n.length*7.6):58,hh2=pi===sel?120:named?54:32;
    if(pi!==sel&&placed.some(q=>Math.abs(q[0]-sx)<(q[2]+hw)/2&&Math.abs(q[1]+q[3]/2-16-(sy+hh2/2-16))<(q[3]+hh2)/2))continue;placed.push([sx,sy,hw,hh2]);
    const c=sym(p,i);
    if(pi===sel){const Wv=val(p,'W',i),Dv=p.D[i],R=val(p,'R',i),stp=(L.ax[i+1]||L.ax[i]+1)-L.ax[i];
-    o+=`<g transform="translate(${x},${y}) scale(${1/k})" class="pt sel big${p.k==='s'?' stn':''}" data-pi="${pi}"><rect x="-74" y="-44" width="148" height="88" rx="16"/>
-     <g transform="translate(-72,-46) scale(.62)">${icon(c,64).replace(/^<svg[^>]*>|<\/svg>$/g,'')}</g><text class="bt" x="14" y="-12" text-anchor="start">${esc(tStr(T))}</text>
-     <g transform="translate(-56,14)"><g transform="rotate(${(Dv??0)+180})"><path d="M0 -8l6 15-6-3.5-6 3.5z" fill="#fff"/></g></g><text class="bs" x="-42" y="19">${Wv==null?'–':Math.round(Wv)} m/s</text>
-     <text class="bs" x="66" y="19" text-anchor="end">${R==null?'–':esc(fmt(R,1))} mm</text>
+    o+=`<g transform="translate(${x},${y}) scale(${1/k})" class="pt sel big${p.k==='s'?' stn':''}" data-pi="${pi}"><rect x="-88" y="-44" width="176" height="88" rx="16"/>
+     <g transform="translate(-86,-46) scale(.62)">${icon(c,64).replace(/^<svg[^>]*>|<\/svg>$/g,'')}</g><text class="bt" x="18" y="-12" text-anchor="start">${esc(tStr(T))}</text>
+     <g transform="translate(-70,14)"><g transform="rotate(${(Dv??0)+180})"><path d="M0 -8l6 15-6-3.5-6 3.5z" fill="#fff"/></g></g><text class="bs" x="-58" y="19">${Wv==null?'–':Math.round(Wv)} m/s</text>
+     <text class="bs" x="80" y="19" text-anchor="end">${R==null?'–':esc(fmt(R,1))} mm</text>
      <text class="bd" x="0" y="36" text-anchor="middle">${esc(dirName(Dv)||'Logn')}${stp>1?' · úrk. á '+stp+' klst.':''}</text>
-     <text class="nm" y="62" text-anchor="middle">${esc(p.n)}</text></g>`;continue}
-   o+=`<g transform="translate(${x},${y}) scale(${1/k})" class="pt${pi===sel?' sel':''}${p.k==='s'?' stn':''}" data-pi="${pi}"><rect x="-27" y="-15" width="54" height="30" rx="15"/><g transform="translate(-27,-14) scale(.44)">${icon(c,64).replace(/^<svg[^>]*>|<\/svg>$/g,'')}</g><text x="12" y="6" text-anchor="middle">${esc(tStr(T))}</text>${named?`<text class="nm" y="32" text-anchor="middle">${esc(p.n)}</text>`:''}</g>`}
-  m.lay.pts.html(o.replace(/(<g [^>]*class="pt sel big[\s\S]*?<\/text><\/g>)([\s\S]*)/,'$2$1'));
+     ${nmLabel(p.n,64)}</g>`;continue}
+   o+=`<g transform="translate(${x},${y}) scale(${1/k})" class="pt${pi===sel?' sel':''}${p.k==='s'?' stn':''}" data-pi="${pi}"><rect x="-27" y="-15" width="54" height="30" rx="15"/><g transform="translate(-27,-14) scale(.44)">${icon(c,64).replace(/^<svg[^>]*>|<\/svg>$/g,'')}</g><text x="12" y="6" text-anchor="middle">${esc(tStr(T))}</text>${named?nmLabel(p.n,32):''}</g>`}
+  m.lay.pts.html(o.replace(/(<g [^>]*class="pt sel big[\s\S]*?<\/text><\/g><\/g>)([\s\S]*)/,'$2$1'));
  },
  drawChart(){
   const svg=$('wchart'),w=svg.clientWidth,h=svg.clientHeight;if(!w||!L||!this.n)return;
