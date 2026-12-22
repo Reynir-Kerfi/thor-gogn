@@ -167,13 +167,19 @@ function makeMap(svg,{onPick,layers}){
 const store={get(k,d){try{const v=JSON.parse(localStorage.getItem(k)||'null');return v??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const DEF_FROM={name:'Bíldudalur',lat:65.6858,lon:-23.6006},DEF_TO={name:'Patreksfjörður',lat:65.5960,lon:-23.9930};
 const st={tab:'',wi:0,from:DEF_FROM,to:DEF_TO};
-const place=()=>S.state.place;
-const wplace=()=>st.wx||S.state.place;
+/* Forsíða og Veður hafa sinn eigin stað; staður sem valinn er á Sólarhæð gildir aðeins þar */
+const DEF_HOME={name:'Bíldudalur',sub:'Ísland',lat:65.6858,lon:-23.6006};
+st.home=DEF_HOME;
+const place=()=>st.home;
+const wplace=()=>st.wx||st.home;
 
 /* ---------- flipar ---------- */
 const TABS={'':'home',solarhaed:'sun',vedur:'wx',faerd:'rd'};
 function show(){
- const h=location.hash.replace('#','');const id=TABS[h]?h:'';st.tab=id;
+ const h=location.hash.replace('#','');const id=TABS[h]?h:'';
+ // farið af Sólarhæð: hún byrjar aftur á sjálfgefnum stað og deginum í dag næst
+ if(st.tab==='solarhaed'&&id!=='solarhaed'){S.state.date=S.localToday();S.setPlace({...DEF_HOME},true)}
+ st.tab=id;
  for(const [k,v] of Object.entries(TABS)){$(v).hidden=k!==id;const b=document.querySelector(`[data-tab="${k}"]`);b&&b.setAttribute('aria-current',k===id?'page':'false')}
  if(id==='solarhaed')S.render();
  if(id==='vedur')wx.draw();
@@ -230,7 +236,7 @@ function home(){
 }
 const rkey=()=>[st.from.lat,st.from.lon,st.to.lat,st.to.lon].join();
 $('hChange').addEventListener('click',()=>{$('hSearch').hidden=false;$('hq').focus()});
-attachSearch($('hq'),$('hres'),pl=>{$('hSearch').hidden=true;S.setPlace(pl,true)},false);
+attachSearch($('hq'),$('hres'),pl=>{$('hSearch').hidden=true;st.home={name:pl.name,sub:pl.sub||'',lat:pl.lat,lon:pl.lon};st.wx=null;home()},false);
 
 /* ================= VEÐUR ================= */
 const wx={map:null,
@@ -383,7 +389,7 @@ function bigToggle(box,on){const b=box.querySelector('.mbig');on=on??!box.classL
 document.addEventListener('click',e=>{const b=e.target.closest('.mbig');if(b)bigToggle(b.closest('.mapbox,#gbox'))});
 addEventListener('keydown',e=>{if(e.key==='Escape'){const o=document.querySelector('.mapfull');if(o)bigToggle(o,false)}});
 addEventListener('hashchange',()=>{const o=document.querySelector('.mapfull');if(o)bigToggle(o,false)});
-window.App={onPlace(){st.wx=null;if(st.tab==='')home();if(st.tab==='vedur'){wx.draw();const p=place();if(ISL(p))wx.map.zoomTo(p.lon,p.lat,Math.max(3,wx.map.k))}}};
+window.App={onPlace(){}};
 function showWx(pl,go,k){st.wx={name:pl.name,sub:pl.sub||'',lat:pl.lat,lon:pl.lon};st.wi=0;if(go&&location.hash!=='#vedur'){wx.zoomed=true;location.hash='vedur'}else wx.draw();
  setTimeout(()=>{if(wx.map&&ISL(pl))wx.map.zoomTo(pl.lon,pl.lat,k||Math.max(3,wx.map.k))},80)}
 /* Takki til baka: þegar smellt er á stað á leið eða forsíðu og farið á Veður */
@@ -400,7 +406,7 @@ function boot(data){
  // ný heimsókn byrjar alltaf á forsíðu með upphafsstillingum; aðeins endurhleðsla vegna nýrra gagna heldur stöðunni
  const fresh=!data||!data.tab&&data.tab!==''; if(fresh&&location.hash)history.replaceState(null,'',location.pathname+location.search);
  if(data&&data.map)document.documentElement.dataset.map=data.map;
- if(data&&data.wx)st.wx=data.wx;
+ if(data&&data.wx)st.wx=data.wx;if(data&&data.home)st.home=data.home;
  if(data&&data.from)st.from=data.from;if(data&&data.to)st.to=data.to;if(data&&data.wi)st.wi=data.wi;
  S.start(data||{});
  show();
@@ -409,6 +415,6 @@ function boot(data){
   return getJSON('data/roads.json',n=>{const e=$('rload');if(e)e.textContent='Hleð vegakorti… '+Math.round(n/1024)+' kB'})}).then(roads=>{G=Router.build(roads);const e=$('rload');if(e)e.remove();show()})
  .catch(e=>{console.log('gagnavilla',e);$('upd').textContent='Ekki tókst að sækja veður- og færðargögn.'});
 }
-window.claude?.hot?.snapshot?.(()=>({place:S.state.place,date:S.state.date,from:st.from,to:st.to,wi:st.wi,wx:st.wx,map:mapMode(),tab:st.tab}));
+window.claude?.hot?.snapshot?.(()=>({home:st.home,place:S.state.place,date:S.state.date,from:st.from,to:st.to,wi:st.wi,wx:st.wx,map:mapMode(),tab:st.tab}));
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
 }
