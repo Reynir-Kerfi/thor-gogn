@@ -1,9 +1,8 @@
-# Þór – veður- og færðargögn
+# Þór – sól, veður og færð
 
-Gögnin sem vefurinn [vedur.kerfi.pro](https://vedur.kerfi.pro) sýnir.
+Vefurinn á https://vedur.kerfi.pro.
 
-- `collect.py` sækir veðurspá frá met.no og færð og vegaveður frá Vegagerðinni.
-- GitHub Actions keyrir það á klukkutíma fresti kl. 6–23 og vistar `docs/live.json`.
-- GitHub Pages birtir skrána á https://reynir-kerfi.github.io/thor-gogn/live.json og vefurinn sækir hana þaðan.
-
-Þetta er aðskilið frá vefnum sjálfum (Netlify) svo hver uppfærsla kosti ekki Netlify-inneign.
+- `site/` er vefurinn sjálfur.
+- `collect.py` sækir veðurspá frá met.no og færð og vegaveður frá Vegagerðinni og skrifar `site/data/live.json`.
+- GitHub Actions (`.github/workflows/uppfaera-gogn.yml`) keyrir það á klukkutíma fresti kl. 6–23 og við hverja breytingu, og birtir vefinn á GitHub Pages. Gögnin eru ekki vistuð í geymslunni.
+- `build_roads.py` og `build_relief.py` smíða vegakort og landslagsmynd; þarf sjaldan að keyra.

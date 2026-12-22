@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="is">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Þór – sól, veður og færð</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#0f2350">
+<meta name="claude:search" content="Einföld íslensk upplýsingasíða með fjórum flipum: forsíðu sem sýnir veðrið núna, færð á valinni leið og hæð sólar í dag; veðurspá með tímalínu sem rennt er fram í tímann yfir korti af Íslandi; færð og veður á akstursleið frá einum stað til annars; og sólarhæð á snúanlegum hnetti. Staðir eru valdir á korti eða með nafni. Veðurvefur, færðarkort, sólarhæðarreiknivél.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f6fa,#0c1118);--card:light-dark(#ffffff,#151d28);--ink:light-dark(#0f1722,#edf2f8);--mut:light-dark(#4a5666,#a3b1c2);--line:light-dark(#dfe5ee,#263445);--acc:#ff5a36;--blue:light-dark(#1f6fe0,#62a6ff);--navy:#0f2350;--ground:#1b2129;--sky1:#1a3f86;--sky2:#f29a73;--G:64px;--sea:light-dark(#cfe3f5,#12263d);--landc:light-dark(#fbf8f1,#2a3442)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:18px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.num{font-family:Manrope,Inter,system-ui,sans-serif;line-height:1.05;margin:0}
+button,input{font:inherit}
+button:focus-visible,input:focus-visible,canvas:focus-visible,a:focus-visible,svg:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:max(16px,4vw)}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* haus og flipar */
+.bar{background:var(--navy);color:#fff;position:sticky;top:0;z-index:50;box-shadow:0 2px 14px rgba(0,0,0,.25)}
+.bar .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;padding-block:10px}
+.brand{font:800 24px/1 Manrope,sans-serif;display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none}
+nav{display:flex;gap:6px;flex-wrap:wrap;flex:1;justify-content:flex-end}
+nav a{color:#fff;text-decoration:none;font-weight:700;font-size:18px;padding:10px 18px;border-radius:999px;min-height:48px;display:flex;align-items:center;gap:8px}
+nav a:hover{background:rgba(255,255,255,.12)}
+nav a[aria-current=page]{background:#fff;color:var(--navy)}
+@media(max-width:640px){.bar .wrap{gap:6px}.brand{font-size:20px}nav{justify-content:space-between;flex:1 1 100%}nav a{padding:8px 10px;font-size:16px;flex:1;justify-content:center}}
+.ttl{font:800 clamp(24px,3vw,30px)/1.1 Manrope,sans-serif}
+/* sameiginlegt */
+.srch{position:relative}
+.srch input{width:100%;height:52px;border-radius:26px;border:2px solid var(--line);padding:0 18px 0 46px;font-size:18px;color:#0f1722;background:#fff}
+.srch>svg{position:absolute;left:16px;top:17px;pointer-events:none}
+.res{position:absolute;z-index:30;left:0;right:0;top:58px;margin:0;padding:6px;list-style:none;background:#fff;color:#0f1722;border-radius:16px;box-shadow:0 18px 40px rgba(0,0,0,.25);max-height:360px;overflow:auto}
+.res li{padding:10px 12px;border-radius:10px;cursor:pointer;display:flex;justify-content:space-between;gap:12px;min-height:48px;align-items:center}
+.res li[aria-selected=true],.res li:hover{background:#eef4ff}
+.res small{color:#5b6676;font-size:14px;text-align:right}
+.res .msg{color:#5b6676;cursor:default}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:0 22px;border-radius:999px;border:0;background:var(--navy);color:#fff;font-weight:700;font-size:18px;text-decoration:none;cursor:pointer}
+.btn.lt{background:var(--card);color:var(--ink);border:2px solid var(--line)}
+.wait{color:var(--mut)}
+.verdict{display:flex;align-items:center;gap:12px;font:800 clamp(30px,4vw,40px)/1.05 Manrope,sans-serif;color:var(--c)}
+.verdict .dot,.dot{width:22px;height:22px;border-radius:50%;background:var(--c);flex:none;box-shadow:0 0 0 5px color-mix(in srgb,var(--c) 22%,transparent)}
+.verdict.big{font-size:clamp(36px,5vw,52px)}
+.vt{margin:10px 0 0;font-size:19px;line-height:1.45}
+.vw{margin:12px 0 0;padding:10px 14px;border-radius:12px;background:light-dark(#fff3cd,#3a2f0b);color:light-dark(#5c4300,#ffe08a);font-weight:600}
+.meta{color:var(--mut);margin:12px 0 0;font-size:16px}
+.mapbox{position:relative;border-radius:20px;overflow:hidden;background:var(--sea);min-height:360px}
+.mapbox svg.map{position:absolute;inset:0;display:block;width:100%;height:100%;cursor:crosshair;touch-action:none}
+.map .sea{fill:var(--sea)}
+.map .land{fill:var(--landc);stroke:light-dark(#9fb6cc,#4b5d72);stroke-width:.6;vector-effect:non-scaling-stroke}
+.mz{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:8px}
+.mz button{width:48px;height:48px;border-radius:50%;border:0;background:#fff;color:#0f1722;font-size:24px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.2)}
+.maphint{font-size:15px;color:var(--mut);margin-top:8px}
+.card{background:var(--card);border-radius:24px;padding:clamp(20px,3vw,30px);box-shadow:0 10px 30px rgba(15,35,80,.10)}
+.card h2{font-size:22px;font-weight:800;margin-bottom:14px;display:flex;align-items:center;gap:10px}
+.src{color:var(--mut);font-size:15px;margin-top:6px}
+.upd{color:var(--mut);font-size:15px}
+footer{border-top:1px solid var(--line);color:var(--mut);font-size:15px;padding-block:22px}
+footer a{color:inherit}
+.wxl{color:inherit;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px;text-decoration-color:color-mix(in srgb,currentColor 35%,transparent)}
+.wxl:hover{color:var(--blue);text-decoration-color:currentColor}
+.mmode{position:absolute;left:10px;top:10px;display:flex;background:#fff;border-radius:999px;padding:4px;box-shadow:0 4px 14px rgba(0,0,0,.2);z-index:2}
+.mmode button{border:0;background:none;color:#0f1722;font-weight:700;font-size:15px;min-height:40px;padding:0 14px;border-radius:999px;cursor:pointer}
+.mmode button[aria-pressed=true]{background:var(--navy);color:#fff}
+:root[data-map=land] .map .land{fill:none;stroke:none}
+:root[data-map=land] .map .sea{fill:#aacde8}
+:root:not([data-map=land]) .map image.relief{display:none}
+.town circle{fill:#0f2350;stroke:#fff;stroke-width:1.5}
+.town text{font:600 13px Inter,sans-serif;fill:#0f1722;paint-order:stroke;stroke:rgba(255,255,255,.85);stroke-width:3.5px}
+:root:not([data-map=land]) .town{display:none}
+:root[data-map=land] .pt .nm{fill:#0f1722;stroke:rgba(255,255,255,.85)}
+.mbig{position:absolute;left:10px;bottom:10px;z-index:3;min-height:48px;padding:0 18px 0 14px;border-radius:999px;border:0;background:#fff;color:#0f1722;font-weight:700;font-size:16px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.25);display:flex;align-items:center;gap:8px}
+.mbig::before{content:'';width:16px;height:16px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M1 6V1h5M10 1h5v5M15 10v5h-5M6 15H1v-5' fill='none' stroke='black' stroke-width='2.2'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M1 6V1h5M10 1h5v5M15 10v5h-5M6 15H1v-5' fill='none' stroke='black' stroke-width='2.2'/%3E%3C/svg%3E") center/contain no-repeat}
+.mbig[aria-pressed=true]{background:var(--navy);color:#fff}
+.mapbox.mapfull,#gbox.mapfull{position:fixed!important;inset:0;z-index:100;border-radius:0;min-height:0;height:auto!important;margin:0}
+#gbox.mapfull{background:#0b1730}
+body.mapbig{overflow:hidden}
+</style>
+</head>
+<body>
+<div class="bar"><div class="wrap">
+ <a class="brand" href="#"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="17" r="7" fill="#ffe9a6"/><path d="M2 24h26" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><path d="M4 22a11 11 0 0 1 22 0" fill="none" stroke="#fff" stroke-width="1.6" stroke-dasharray="2 3"/></svg>Þór</a>
+ <nav aria-label="Flipar"><a href="#" data-tab="">Forsíða</a><a href="#vedur" data-tab="vedur">Veður</a><a href="#faerd" data-tab="faerd">Færð</a><a href="#solarhaed" data-tab="solarhaed">Sólarhæð</a></nav>
+</div></div>
+
+<style>
+#home{background:linear-gradient(180deg,var(--sky1) 0,var(--sky2) 340px,var(--bg) 340px);transition:background .6s}
+.hhead{color:#fff;padding-block:clamp(22px,4vw,40px) 18px;text-shadow:0 1px 12px rgba(0,0,0,.25)}
+.hdate{font-size:19px;opacity:.95}
+.hplace{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin-top:6px}
+.hplace h1{font-size:clamp(40px,6vw,64px);font-weight:800}
+.hplace button{min-height:48px;border-radius:999px;border:2px solid rgba(255,255,255,.7);background:rgba(255,255,255,.15);color:#fff;font-weight:700;padding:0 18px;cursor:pointer;font-size:17px}
+#hSearch{max-width:480px;margin-top:14px;text-shadow:none}
+.hgrid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px;padding-bottom:40px}
+.hgrid .card{display:flex;flex-direction:column}
+.hgrid .card .btn{margin-top:auto;align-self:flex-start}
+.hgrid .card .go{padding-top:20px;margin-top:auto}
+.c-sun{grid-column:1/-1;display:grid!important;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px 28px}
+.c-sun .num{font-size:clamp(48px,6vw,64px);font-weight:800}
+.c-sun p{margin:4px 0;font-size:18px}
+.c-sun i{font-style:normal;display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--acc);color:#fff;margin-right:8px}
+.c-sun i.dn{background:#2d5bd6}
+.now{display:flex;align-items:center;gap:16px}
+.now .temp{font-size:clamp(56px,8vw,80px);font-weight:800}
+.now .desc{font-size:20px;font-weight:600}
+.wind{display:flex;align-items:center;gap:8px;font-size:19px;margin:10px 0 0}
+.nexts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:16px;text-align:center;border-top:1px solid var(--line);padding-top:12px}
+.nexts div{display:flex;flex-direction:column;align-items:center}
+.nexts span{font-size:15px;color:var(--mut)}.nexts b{font-size:20px}.nexts small{font-size:14px;color:var(--mut)}
+.rname{font-size:18px;color:var(--mut);margin:-6px 0 12px;font-weight:600}
+@media(max-width:700px){.hgrid{grid-template-columns:minmax(0,1fr)}.c-sun{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="home">
+ <div class="wrap hhead">
+  <div class="hdate" id="hDate"></div>
+  <div class="hplace"><h1 id="hPlace">Bíldudalur</h1><button id="hChange">Breyta stað</button></div>
+  <div id="hSearch" class="srch" hidden><svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6.5" fill="none" stroke="#4f5b6b" stroke-width="2.2"/><path d="M13.5 13.5 18 18" stroke="#4f5b6b" stroke-width="2.4" stroke-linecap="round"/></svg><input id="hq" type="search" autocomplete="off" placeholder="Skrifaðu nafn á stað" aria-label="Veldu stað"><ul id="hres" class="res" role="listbox" hidden></ul></div>
+ </div>
+ <div class="wrap hgrid">
+  <div class="card"><h2>Veðrið núna</h2><div id="hWx"><p class="wait">Sæki veðurspá…</p></div><div class="go"><a class="btn" href="#vedur">Sjá veðurspá</a></div></div>
+  <div class="card"><h2>Færð</h2><div class="rname" id="hRdName"></div><div id="hRd"><p class="wait">Sæki færð…</p></div><div class="go"><a class="btn" href="#faerd">Sjá leiðina</a></div></div>
+  <div class="card c-sun"><div><h2 style="margin:0 0 6px">Sólin í dag</h2><div class="num" id="hSunDeg"></div></div><div><p id="hSunChg"></p><p id="hSunLen"></p></div><a class="btn lt" href="#solarhaed">Sjá sólarhæð</a></div>
+  <p class="upd" id="upd"></p>
+ </div>
+</section>
+
+<style>
+#wx{padding-block:clamp(22px,3vw,36px) 40px}
+.whead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:14px 24px;margin-bottom:18px}
+.whead h1{font-size:clamp(36px,5vw,52px);font-weight:800}
+.whead .srch{flex:1 1 300px;max-width:440px}
+.wgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:20px;align-items:stretch}
+.wgrid .mapbox{min-height:440px}
+#wnow{display:grid;grid-template-columns:clamp(84px,22vw,120px) minmax(0,1fr);align-items:center;gap:0 18px;min-height:210px}
+#wnow .ic svg{width:100%;height:auto;display:block}
+#wnow .temp{font-size:clamp(64px,9vw,96px);font-weight:800}
+#wnow .desc{font-size:22px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#wnow .row{display:grid;gap:4px;margin-top:10px;font-size:19px}
+#wnow .row span{display:flex;align-items:center;gap:6px;white-space:nowrap}
+@media(max-width:520px){#wnow .row{font-size:16px}#wnow .desc{font-size:18px}}
+.sl{position:relative;flex:1;display:flex;flex-direction:column;padding-top:44px}
+.when{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap;background:var(--acc);color:#fff;font:800 17px/1 Manrope,sans-serif;padding:8px 12px;border-radius:10px;pointer-events:none}
+.when::after{content:'';position:absolute;left:var(--t,50%);bottom:-6px;margin-left:-6px;border:6px solid transparent;border-bottom:0;border-top-color:var(--acc)}
+.tl{margin-top:22px}
+.tlrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.tlrow .sl{flex-basis:100%;order:-1}
+.tlrow>button{margin-top:6px}
+.tlrow button{min-width:52px;min-height:52px;border-radius:26px;border:2px solid var(--line);background:var(--card);color:var(--ink);font-size:22px;cursor:pointer;font-weight:700}
+#wplay{font-size:17px;padding:0 16px;white-space:nowrap}
+#wslide{flex:1;height:52px;accent-color:var(--acc);cursor:pointer}
+input[type=range]{-webkit-appearance:none;appearance:none;background:transparent}
+input[type=range]::-webkit-slider-runnable-track{height:12px;border-radius:6px;background:linear-gradient(90deg,#1c5bbd,#ff9a6b)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:36px;height:36px;margin-top:-12px;border-radius:50%;background:#fff;border:5px solid var(--acc);box-shadow:0 2px 10px rgba(0,0,0,.3)}
+input[type=range]::-moz-range-track{height:12px;border-radius:6px;background:linear-gradient(90deg,#1c5bbd,#ff9a6b)}
+input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:#fff;border:5px solid var(--acc)}
+.ticks{position:relative;height:22px;margin:0 18px}
+.ticks span{position:absolute;transform:translateX(-50%);font-size:14px;color:var(--mut);white-space:nowrap}
+@media(max-width:640px){.tlrow{flex-wrap:wrap}.sl{flex-basis:100%;order:-1}}
+#wchart{display:block;width:100%;height:250px;margin-top:22px;cursor:pointer;color:var(--ink)}
+.pt{cursor:pointer}
+.pt rect{fill:#fff;stroke:#0f2350;stroke-opacity:.25}
+.pt.stn rect{fill:#eef4ff;stroke:#1f6fe0;stroke-opacity:.7;stroke-width:1.5}
+.obsl1{margin-top:6px;font-size:15px;color:var(--mut)}
+.pt text{font:800 15px Manrope,sans-serif;fill:#0f1722}
+.pt.sel rect{fill:var(--acc);stroke:#fff;stroke-width:2;stroke-opacity:1}
+.pt.sel text{fill:#fff}
+.pt.big rect{filter:drop-shadow(0 6px 14px rgba(0,0,0,.3))}
+.pt.big .bt{font:800 30px Manrope,sans-serif}
+.pt.big .bs{font:800 17px Manrope,sans-serif}
+.pt.big .bd{font:600 13px Inter,sans-serif;fill:#fff;opacity:.92}
+.pt .nm{font:700 14px Inter,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--sea);stroke-width:4px}
+#wbody.loading{opacity:.5}
+.wout{margin:0 0 16px;padding:12px 16px;border-radius:12px;background:light-dark(#fff3cd,#3a2f0b)}
+@media(max-width:900px){.wgrid{grid-template-columns:minmax(0,1fr)}.wgrid .mapbox{min-height:380px}}
+</style>
+<section id="wx" class="wrap" hidden>
+ <div class="whead"><div><div class="src">Veðurspá fyrir</div><h1 id="wname">Bíldudalur</h1></div>
+  <div class="srch"><svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6.5" fill="none" stroke="#4f5b6b" stroke-width="2.2"/><path d="M13.5 13.5 18 18" stroke="#4f5b6b" stroke-width="2.4" stroke-linecap="round"/></svg><input id="wq" type="search" autocomplete="off" placeholder="Leita að stað, t.d. Ísafjörður" aria-label="Leita að stað"><ul id="wres" class="res" role="listbox" hidden></ul></div></div>
+ <p class="wout" id="wout" hidden>Veðurspáin nær aðeins yfir Ísland. Hér sést spá fyrir næsta stað á Íslandi. Veldu stað á kortinu eða leitaðu að nafni.</p>
+ <div id="wbody">
+ <div class="wgrid">
+  <div class="card"><div id="wnow"></div>
+   <div class="tl"><div class="tlrow"><button id="wprev" aria-label="Klukkutíma fyrr">‹</button><div class="sl"><div class="when" id="wwhen"></div><input type="range" id="wslide" min="0" max="10" value="0" aria-label="Tímalína: renndu til að sjá veðrið fram í tímann"><div class="ticks" id="wticks"></div></div><button id="wnext" aria-label="Klukkutíma seinna">›</button><button id="wplay">▶ Spila</button></div></div>
+  </div>
+  <div><div class="mapbox"><svg class="map" id="wmap" role="img" aria-label="Kort af Íslandi með hitastigi. Smelltu til að velja stað."></svg><div class="mmode" role="group" aria-label="Gerð korts"><button data-m="land" aria-pressed="true">Landakort</button><button data-m="simple" aria-pressed="false">Einfalt</button></div><button class="mbig" aria-pressed="false">Stækka kort</button><div class="mz"><button id="wzin" aria-label="Þysja inn">+</button><button id="wzout" aria-label="Þysja út">−</button></div></div><div class="maphint">Smelltu á kortið til að velja stað. Hitinn á kortinu fylgir tímalínunni.</div></div>
+ </div>
+ <div class="card" style="margin-top:20px"><h2>Næstu dagar</h2><div class="src">Hiti (lína), úrkoma (súlur) og vindur í m/s. Smelltu á línuritið til að velja tíma.</div><svg id="wchart" role="img" aria-label="Línurit yfir hita, úrkomu og vind næstu daga"></svg></div>
+ </div>
+</section>
+
+<style>
+#rd{padding-block:clamp(22px,3vw,36px) 40px}
+.rhead h1{font-size:clamp(32px,4.5vw,48px);font-weight:800;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center}
+.rhead h1 span.ar{color:var(--acc)}
+.rform{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:end;margin:18px 0 6px}
+.rform label{font-weight:700;font-size:16px;display:block;margin-bottom:4px}
+#rswap{min-width:52px;min-height:52px;border-radius:50%;border:2px solid var(--line);background:var(--card);color:var(--ink);font-size:22px;cursor:pointer}
+@media(max-width:640px){.rform{grid-template-columns:minmax(0,1fr)}#rswap{justify-self:center}}
+.rgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:20px;margin-top:14px}
+.rgrid .mapbox{min-height:480px}
+.rbar{display:flex;height:16px;border-radius:8px;overflow:hidden;margin-top:18px;gap:2px}
+.rbar span{min-width:3px}
+.lst{list-style:none;margin:0;padding:0}
+.lst li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.lst li:last-child{border-bottom:0}
+.lst small{display:block;color:var(--mut);font-size:15px}
+.lst .st{font-weight:700;text-align:right}
+.lst .dot{width:16px;height:16px;box-shadow:none}
+.obsl li{grid-template-columns:minmax(0,1.4fr) auto auto auto}
+.obsl li span{display:flex;align-items:center;gap:4px;justify-content:flex-end;white-space:nowrap}
+.obsl li span small{display:inline;margin-left:4px}
+.obsl .msg{display:block;color:var(--mut)}
+.rd{fill:none;stroke-width:1.6;vector-effect:non-scaling-stroke;stroke-linecap:round;stroke-linejoin:round;opacity:.85}
+.rt-o{fill:none;stroke:#0f2350;stroke-width:9;vector-effect:non-scaling-stroke;stroke-linecap:round;stroke-linejoin:round;opacity:.85}
+.rt{fill:none;stroke:#fff;stroke-width:3;vector-effect:non-scaling-stroke;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1 7}
+.pin path{fill:var(--acc);stroke:#fff;stroke-width:2.5}
+.pin.from path{fill:#0f2350}
+.pin text{font:800 15px Manrope,sans-serif;fill:#fff}
+.obs circle{fill:#fff;stroke:#0f2350;stroke-width:2.5}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:15px;margin-top:8px;color:var(--mut)}
+.legend span{display:flex;align-items:center;gap:6px}.legend i{width:20px;height:5px;border-radius:3px;background:var(--c)}
+.fc{width:100%;border-collapse:collapse;font-size:16px}
+.fc th{font-size:15px;color:var(--mut);font-weight:600;text-align:center;padding:6px 4px}
+.fc th:first-child,.fc td:first-child{text-align:left;font-weight:700}
+.fc td{text-align:center;padding:6px 4px;border-top:1px solid var(--line)}
+.fc td svg{display:block;margin:0 auto}
+.fc td b{display:block}.fc td small{color:var(--mut);font-size:13px}
+.scroll{overflow-x:auto}
+#rload{position:absolute;inset:0;display:grid;place-items:center;color:var(--mut)}
+@media(max-width:600px){.obsl li{grid-template-columns:auto auto auto;justify-content:start;gap:6px 18px}.obsl li b{grid-column:1/-1}.obsl li span{justify-content:flex-start}.obsl li span:empty{display:none}}
+/* símar: texti má ekki skarast, löng orð brotna og ástand fer undir nafn vegkaflans */
+.lst b,.lst small,.lst .st,.fc td:first-child,.vt,.rname{overflow-wrap:anywhere}
+@media(max-width:600px){.lst li{grid-template-columns:auto minmax(0,1fr)}.lst li>.st{grid-column:2;text-align:left;font-size:16px;margin-top:-6px}.lst li>.dot{align-self:start;margin-top:6px}
+ .fc,.fc thead,.fc tbody{display:block}.fc tr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}.fc th:nth-child(6),.fc td:nth-child(6),.fc th:first-child{display:none}
+ .fc td:first-child{grid-column:1/-1;border-top:1px solid var(--line);padding:10px 0 0;font-size:17px}.fc tbody td:not(:first-child){border-top:0}.fc th,.fc td{padding:6px 2px}}
+@media(max-width:900px){.rgrid{grid-template-columns:minmax(0,1fr)}.rgrid .mapbox{min-height:400px}}
+</style>
+<section id="rd" class="wrap" hidden>
+ <div class="rhead"><div class="src">Færð og veður á leiðinni</div><h1><span id="rfrom">Bíldudalur</span><span class="ar">→</span><span id="rto">Patreksfjörður</span></h1></div>
+ <div class="rform">
+  <div><label for="rfq">Frá</label><div class="srch"><svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6.5" fill="none" stroke="#4f5b6b" stroke-width="2.2"/><path d="M13.5 13.5 18 18" stroke="#4f5b6b" stroke-width="2.4" stroke-linecap="round"/></svg><input id="rfq" type="search" autocomplete="off" placeholder="Skrifaðu upphafsstað"><ul id="rfres" class="res" role="listbox" hidden></ul></div></div>
+  <button id="rswap" aria-label="Víxla frá og til">⇄</button>
+  <div><label for="rtq">Til</label><div class="srch"><svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6.5" fill="none" stroke="#4f5b6b" stroke-width="2.2"/><path d="M13.5 13.5 18 18" stroke="#4f5b6b" stroke-width="2.4" stroke-linecap="round"/></svg><input id="rtq" type="search" autocomplete="off" placeholder="Skrifaðu áfangastað"><ul id="rtres" class="res" role="listbox" hidden></ul></div></div>
+ </div>
+ <div class="maphint" id="rhint">Skrifaðu nafn á stað eða smelltu á kortið til að velja leið.</div>
+ <div class="rgrid">
+  <div class="card"><div id="rverdict"><p class="wait">Sæki færð…</p></div><div class="rbar" id="rbar"></div><h2 style="margin:26px 0 4px">Vegkaflar á leiðinni</h2><ul class="lst" id="rsegs"></ul></div>
+  <div><div class="mapbox"><svg class="map" id="rmap" role="img" aria-label="Kort af vegum Íslands litað eftir færð, með valinni leið"></svg><div id="rload">Hleð vegakorti…</div><div class="mmode" role="group" aria-label="Gerð korts"><button data-m="land" aria-pressed="true">Landakort</button><button data-m="simple" aria-pressed="false">Einfalt</button></div><button class="mbig" aria-pressed="false">Stækka kort</button><div class="mz"><button id="rzin" aria-label="Þysja inn">+</button><button id="rzout" aria-label="Þysja út">−</button></div></div>
+   <div class="legend"><span style="--c:#1f9d55"><i></i>Greiðfært</span><span style="--c:#e6b400"><i></i>Hálkublettir</span><span style="--c:#f07c1b"><i></i>Hálka eða snjóþekja</span><span style="--c:#d9480f"><i></i>Erfið færð</span><span style="--c:#c81e1e"><i></i>Ófært</span><span style="--c:#8a94a3"><i></i>Engin þjónusta</span></div></div>
+ </div>
+ <div class="rgrid">
+  <div class="card"><h2>Veður á leiðinni núna</h2><div class="src" style="margin:-8px 0 6px">Mælingar á veðurstöðvum Vegagerðarinnar: lofthiti, vindur og hiti í vegyfirborði.</div><ul class="lst obsl" id="robs"></ul></div>
+  <div class="card"><h2>Veðurspá á leiðinni næstu 8 klst.</h2><div class="scroll"><table class="fc" id="rfc"></table></div></div>
+ </div>
+</section>
+
+
+<style>
+.hero{position:relative;color:#fff;background:linear-gradient(180deg,var(--sky1) 0%,var(--sky2) calc(100% - var(--G)),var(--ground) calc(100% - var(--G)));transition:background .6s}
+.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;padding-block:18px 8px}
+.brand{font:800 22px/1 Manrope,sans-serif;display:flex;align-items:center;gap:10px}
+.brand svg{flex:none}
+.search{position:relative;flex:1 1 300px;max-width:440px}
+.search input{width:100%;height:48px;border-radius:24px;border:0;padding:0 18px 0 46px;font-size:16px;color:#0f1722;background:#fff;box-shadow:0 6px 24px rgba(0,0,0,.18)}
+.search svg{position:absolute;left:16px;top:14px;pointer-events:none}
+#res{position:absolute;z-index:20;left:0;right:0;top:54px;margin:0;padding:6px;list-style:none;background:#fff;color:#0f1722;border-radius:16px;box-shadow:0 18px 40px rgba(0,0,0,.25);max-height:360px;overflow:auto}
+#res[hidden]{display:none}
+#res li{padding:10px 12px;border-radius:10px;cursor:pointer;display:flex;justify-content:space-between;gap:12px;min-height:44px;align-items:center}
+#res li[aria-selected=true],#res li:hover{background:#eef4ff}
+#res b{font-weight:600}
+#res small{color:#5b6676;font-size:13px;text-align:right}
+#res .msg{color:#5b6676;cursor:default}
+.stage{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:0 28px}
+.left{display:flex;flex-direction:column}
+.read{padding-top:18px;text-shadow:0 1px 12px rgba(0,0,0,.25)}
+.place{font:700 clamp(28px,4.2vw,44px)/1.05 Manrope,sans-serif}
+.coord{opacity:.9;font-size:15px;margin-top:6px}
+.fig{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 22px;margin-top:20px}
+.big{font:800 clamp(64px,9vw,112px)/.9 Manrope,sans-serif;letter-spacing:-.02em}
+.figlab{font-size:15px;opacity:.92;max-width:16em}
+.chip{display:inline-flex;align-items:center;gap:8px;background:#fff;color:#0f1722;border-radius:999px;padding:8px 14px 8px 10px;font-weight:600;font-size:15px;text-shadow:none;margin-top:16px}
+.chip i{font-style:normal;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--acc);color:#fff;font-size:14px}
+.chip.down i{background:#2d5bd6}
+.dl{font-size:15px;margin-top:10px;opacity:.95}
+.dates{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:16px;text-shadow:none}
+.dates button,.dates input{height:44px;border-radius:22px;border:1px solid rgba(255,255,255,.55);background:rgba(255,255,255,.14);color:#fff;padding:0 14px;cursor:pointer;font-size:16px}
+.dates button.ic{width:44px;padding:0;font-size:20px;line-height:1}
+.dates input{color-scheme:dark;cursor:text}
+#scene{display:block;width:100%;flex:1;min-height:300px;margin-top:8px}
+.gcol{position:relative;padding:18px 0 calc(var(--G) + 16px);display:flex;flex-direction:column}
+#gbox{position:relative;flex:1;min-height:340px}
+#globe{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;border-radius:8px}
+#globe.drag{cursor:grabbing}
+.zoom{position:absolute;right:6px;top:6px;display:flex;flex-direction:column;gap:6px}
+.zoom button{width:44px;height:44px;border-radius:50%;border:0;background:#fff;color:#0f1722;font-size:22px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.2)}
+.hint{font-size:14px;text-align:center;opacity:.9;margin-top:8px}
+#gload{position:absolute;inset:0;display:grid;place-items:center;font-size:15px}
+@media(max-width:860px){
+ .stage{grid-template-columns:minmax(0,1fr)}
+ .hero{background:linear-gradient(180deg,var(--sky1) 0%,var(--sky2) 62%,var(--ground) 62%)}
+ #scene{min-height:260px;flex:none;height:300px}
+ .gcol{background:var(--ground);margin-inline:calc(-1*max(16px,4vw));padding:20px max(16px,4vw) 28px}
+ #gbox{min-height:0;height:340px;flex:none}
+}
+</style>
+<section id="sun" hidden>
+<header class="hero" id="hero">
+ <div class="wrap">
+  <div class="top"><h1 class="ttl">Sólarhæð</h1>
+   <div class="search" role="combobox" aria-expanded="false" aria-owns="res" aria-haspopup="listbox" id="sbox">
+    <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6.5" fill="none" stroke="#4f5b6b" stroke-width="2.2"/><path d="M13.5 13.5 18 18" stroke="#4f5b6b" stroke-width="2.4" stroke-linecap="round"/></svg>
+    <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Leita að stað, t.d. Bíldudalur eða Boston" aria-label="Leita að stað" aria-autocomplete="list" aria-controls="res">
+    <ul id="res" role="listbox" hidden></ul>
+   </div>
+  </div>
+  <div class="stage">
+   <div class="left">
+    <div class="read">
+     <h2 class="place" id="pname">Reykjavík</h2>
+     <div class="coord" id="pcoord"></div>
+     <div class="fig">
+      <div class="big num" id="alt"></div>
+      <div class="figlab" id="altlab">Hæsta staða sólar á lofti í dag, á sönnu hádegi</div>
+     </div>
+     <div class="chip" id="chip"><i id="chipi"></i><span id="chipt"></span></div>
+     <div class="dl" id="dl"></div>
+     <div class="dates">
+      <button class="ic" id="prev" aria-label="Fyrri dagur">‹</button>
+      <input type="date" id="dt" aria-label="Dagsetning">
+      <button class="ic" id="next" aria-label="Næsti dagur">›</button>
+      <button id="today">Í dag</button>
+     </div>
+    </div>
+    <svg id="scene" role="img" aria-label="Sólbraut dagsins yfir sjóndeildarhring"></svg>
+   </div>
+   <div class="gcol">
+    <div id="gbox">
+     <canvas id="globe" tabindex="0" aria-label="Hnöttur: smelltu til að velja stað"></canvas>
+     <div id="gload">Hleð korti…</div>
+     <button class="mbig" aria-pressed="false">Stækka kort</button><div class="zoom"><button id="zin" aria-label="Þysja inn">+</button><button id="zout" aria-label="Þysja út">−</button></div>
+    </div>
+    <div class="hint">Smelltu á stað til að velja hann · dragðu til að snúa hnettinum</div>
+   </div>
+  </div>
+ </div>
+</header>
+
+<style>
+.year{padding-block:clamp(36px,5vw,72px)}
+.year h2{font-size:clamp(30px,4vw,46px);font-weight:800;max-width:22em}
+.sub{color:var(--mut);margin-top:10px;font-size:16px}
+.ext{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:28px}
+#sun .card{border-radius:20px;padding:clamp(20px,3vw,32px);display:grid;gap:6px;box-shadow:none}
+#sun .card.hi{background:#ffd84d;color:#1a1505}
+#sun .card.lo{background:#25306f;color:#fff}
+#sun .card .lab{font-weight:600;font-size:15px}
+#sun .card .day{font:800 clamp(30px,4vw,46px)/1.05 Manrope,sans-serif}
+#sun .card .deg{font:800 clamp(44px,6vw,72px)/1 Manrope,sans-serif;letter-spacing:-.02em;margin-top:6px}
+#sun .card .rel{font-size:15px;opacity:.85}
+@media(max-width:560px){.ext{grid-template-columns:minmax(0,1fr)}}
+.chartbox{margin-top:36px}
+.chartbox h3{font-size:20px;font-weight:700}
+#chart{display:block;width:100%;height:300px;margin-top:12px}
+.note{color:var(--mut);font-size:14px;margin-top:22px;max-width:70ch}
+footer{border-top:1px solid var(--line);color:var(--mut);font-size:14px;padding-block:22px}
+</style>
+<main class="year wrap">
+ <h2 id="find">Sólin lækkar enn á lofti</h2>
+ <p class="sub" id="ysub"></p>
+ <div class="ext">
+  <div class="card hi"><div class="lab">Hæst á lofti</div><div class="day" id="hiday"></div><div class="deg num" id="hideg"></div><div class="rel" id="hirel"></div></div>
+  <div class="card lo"><div class="lab">Lægst á lofti</div><div class="day" id="loday"></div><div class="deg num" id="lodeg"></div><div class="rel" id="lorel"></div></div>
+ </div>
+ <div class="chartbox">
+  <h3 id="ctitle">Hádegishæð sólar allt árið</h3>
+  <svg id="chart" role="img" aria-label="Hádegishæð sólar eftir dögum ársins"></svg>
+ </div>
+ <p class="note">Hæðin er reiknuð fyrir miðju sólar á sönnu hádegi, þegar sólin er hæst þann dag, með stjarnfræðiformúlum NOAA og venjulegu ljósbroti. Hún miðast við sléttan sjóndeildarhring, svo fjöll geta skyggt á sólina þótt hún sé ofan hans. Dagslengd miðast við sólarupprás og sólarlag.</p>
+</main>
+</section>
+<footer><div class="wrap">Veðurspá: Veðurstofa Noregs (<a href="https://api.met.no/">met.no</a>) · Færð og vegaveður: <a href="https://www.vegagerdin.is/">Vegagerðin</a> · Kort: Natural Earth · Staðanöfn: GeoNames. Gögn eru uppfærð á klukkutíma fresti. Athugaðu alltaf <a href="https://umferdin.is/">umferdin.is</a> og <a href="https://www.vedur.is/">vedur.is</a> áður en lagt er af stað.</div></footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/topojson/3.0.2/topojson.min.js"></script>
+<script src="router.js"></script>
+<script src="sun.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
