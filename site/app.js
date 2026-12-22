@@ -386,7 +386,14 @@ addEventListener('hashchange',()=>{const o=document.querySelector('.mapfull');if
 window.App={onPlace(){st.wx=null;if(st.tab==='')home();if(st.tab==='vedur'){wx.draw();const p=place();if(ISL(p))wx.map.zoomTo(p.lon,p.lat,Math.max(3,wx.map.k))}}};
 function showWx(pl,go,k){st.wx={name:pl.name,sub:pl.sub||'',lat:pl.lat,lon:pl.lon};st.wi=0;if(go&&location.hash!=='#vedur'){wx.zoomed=true;location.hash='vedur'}else wx.draw();
  setTimeout(()=>{if(wx.map&&ISL(pl))wx.map.zoomTo(pl.lon,pl.lat,k||Math.max(3,wx.map.k))},80)}
-document.addEventListener('click',e=>{const a=e.target.closest('[data-wx]');if(!a)return;e.preventDefault();const [la,lo]=a.dataset.wx.split(',').map(Number);showWx({name:a.dataset.n,lat:la,lon:lo},true,6)});
+/* Takki til baka: þegar smellt er á stað á leið eða forsíðu og farið á Veður */
+const back={hash:null,y:0};
+function backLabel(h){if(h==='#faerd')return st.from&&st.to?'Til baka í leiðina '+st.from.name+' – '+st.to.name:'Til baka í Færð';if(h==='#solarhaed')return 'Til baka í Sólarhæð';return 'Til baka á forsíðu'}
+addEventListener('hashchange',()=>{if(location.hash!=='#vedur')$('wback').hidden=true});
+$('wback').addEventListener('click',()=>{const h=back.hash,y=back.y;$('wback').hidden=true;location.hash=h==='#'?'':h.slice(1);
+ setTimeout(()=>{if(h==='#faerd'&&st.from&&st.to){$('rfq').value=st.from.name;$('rtq').value=st.to.name}scrollTo(0,y)},150)});
+document.addEventListener('click',e=>{const a=e.target.closest('[data-wx]');if(!a)return;e.preventDefault();
+ if(location.hash!=='#vedur'){back.hash=location.hash||'#';back.y=scrollY;const b=$('wback');b.querySelector('span').textContent=backLabel(back.hash);b.hidden=false}const [la,lo]=a.dataset.wx.split(',').map(Number);showWx({name:a.dataset.n,lat:la,lon:lo},true,6)});
 attachSearch($('wq'),$('wres'),pl=>showWx(pl,false),false);
 function upd(){if(!L)return;const u=new Date(L.u);$('upd').textContent='Gögn uppfærð '+dayLabel(Math.floor(u/3600e3))+' kl. '+String(u.getHours()).padStart(2,'0')+':'+String(u.getMinutes()).padStart(2,'0')}
 function boot(data){
