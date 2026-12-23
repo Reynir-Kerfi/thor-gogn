@@ -16,12 +16,10 @@ concurrency:
   group: pages
   cancel-in-progress: false
 jobs:
-  birta:
+  # 1) Sækja gögn og pakka vefnum
+  pakka:
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
@@ -33,5 +31,30 @@ jobs:
       - uses: actions/upload-pages-artifact@v5
         with:
           path: site
-      - id: deploy
+
+  # 2) Birta pakkann. GitHub finnur hann stundum ekki strax
+  #    („No artifacts named github-pages“), svo reynt er allt að þrisvar.
+  birta:
+    needs: pakka
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: github-pages
+      url: ${{ steps.d3.outputs.page_url || steps.d2.outputs.page_url || steps.d1.outputs.page_url }}
+    steps:
+      - id: d1
+        continue-on-error: true
+        uses: actions/deploy-pages@v5
+      - name: Bíða og reyna aftur
+        if: steps.d1.outcome == 'failure'
+        run: sleep 45
+      - id: d2
+        if: steps.d1.outcome == 'failure'
+        continue-on-error: true
+        uses: actions/deploy-pages@v5
+      - name: Bíða og reyna í síðasta sinn
+        if: steps.d1.outcome == 'failure' && steps.d2.outcome == 'failure'
+        run: sleep 90
+      - id: d3
+        if: steps.d1.outcome == 'failure' && steps.d2.outcome == 'failure'
         uses: actions/deploy-pages@v5
