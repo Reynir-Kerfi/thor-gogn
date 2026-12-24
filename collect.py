@@ -105,4 +105,44 @@ os.makedirs(os.path.dirname(OUT), exist_ok=True)
 tmp = OUT + '.tmp'
 json.dump(live, open(tmp, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 os.replace(tmp, OUT)
+
+# ---- Jörðin: jarðskjálftar (Veðurstofa Íslands) og norðurljósavirkni (NOAA) -> data/jord.json ----
+# Bilun hér stöðvar ekki veður og færð: þá gilda síðustu birtu gögn áfram.
+JORD = os.path.join(os.path.dirname(OUT), 'jord.json')
+
+def hours(s):
+    t = dt.datetime.fromisoformat(s.replace('Z', '+00:00'))
+    return (t if t.tzinfo else t.replace(tzinfo=dt.timezone.utc)).timestamp()
+
+def quakes():
+    """[tími (s), stærð, dýpi, breidd, lengd, svæði, e = skjálfti / x = sprenging, 1 = óyfirfarinn], síðustu 7 dagar"""
+    v = []
+    for f in get('https://api.vedur.is/quakes/events')['features']:
+        p, c = f['properties'], f['geometry']['coordinates']
+        kind = p.get('type') or 'earthquake'
+        if p.get('magnitude') is None or kind not in ('earthquake', 'explosion'): continue
+        v.append([int(hours(p['time'])), round(p['magnitude'], 1), round(p.get('depth') or 0, 1), round(c[1], 3), round(c[0], 3),
+                  p.get('region') or '', 'x' if kind == 'explosion' else 'e', 1 if p.get('evaluation_mode') == 'automatic' else 0])
+    return v
+
+def kp():
+    """[tími (klst.), Kp-gildi] á þriggja tíma fresti, um 3 daga fram í tímann"""
+    v = [[int(hours(x['time_tag']) // 3600), round(float(x['kp']), 1)]
+         for x in get('https://services.swpc.noaa.gov/products/noaa-planetary-k-index-forecast.json')]
+    return [x for x in v if x[0] >= now_h - 24]
+
+old, jord = None, {}
+for key, fn in (('q', quakes), ('kp', kp)):
+    try:
+        jord[key] = fn()
+        jord['u' + key] = int(time.time())
+    except Exception as e:
+        print('villa', key, e, file=sys.stderr)
+        try:
+            if old is None: old = get('https://vedur.kerfi.pro/data/jord.json', tries=1)
+            jord[key], jord['u' + key] = old[key], old['u' + key]
+        except Exception: pass
+json.dump(jord, open(JORD + '.tmp', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+os.replace(JORD + '.tmp', JORD)
+print('Jörðin:', len(jord.get('q', [])), 'skjálftar,', len(jord.get('kp', [])), 'virknigildi,', os.path.getsize(JORD) // 1024, 'kB')
 print('OK', len(out_p), 'spástaðir,', len(f_out), 'vegkaflar,', len(o_out), 'veðurstöðvar,', os.path.getsize(OUT) // 1024, 'kB')

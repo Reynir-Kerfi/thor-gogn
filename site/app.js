@@ -174,17 +174,22 @@ const place=()=>st.home;
 const wplace=()=>st.wx||st.home;
 
 /* ---------- flipar ---------- */
-const TABS={'':'home',solarhaed:'sun',vedur:'wx',faerd:'rd'};
+const TABS={'':'home',vedur:'wx',faerd:'rd',solarhaed:'sun',tunglid:'moon',flodatafla:'tide',jardhraeringar:'quake',nordurljos:'aur'};
+/* undirflipar Jarðarinnar; #jordin opnar þann fyrsta */
+const EARTH=['solarhaed','tunglid','flodatafla','jardhraeringar','nordurljos'];
 function show(){
- const h=location.hash.replace('#','');const id=TABS[h]?h:'';
+ const h=location.hash.replace('#','').replace(/^jordin$/,EARTH[0]);const id=TABS[h]?h:'';
  // farið af Sólarhæð: hún byrjar aftur á sjálfgefnum stað og deginum í dag næst
  if(st.tab==='solarhaed'&&id!=='solarhaed'){S.state.date=S.localToday();S.setPlace({...DEF_HOME},true)}
- st.tab=id;
+ if(st.tab!==id)window.Earth?.leave();
+ st.tab=id;const inE=EARTH.includes(id);
  for(const [k,v] of Object.entries(TABS)){$(v).hidden=k!==id;const b=document.querySelector(`[data-tab="${k}"]`);b&&b.setAttribute('aria-current',k===id?'page':'false')}
+ $('enav').hidden=!inE;document.querySelector('[data-tab="jordin"]').setAttribute('aria-current',inE?'page':'false');
  if(id==='solarhaed')S.render();
  if(id==='vedur')wx.draw();
  if(id==='faerd')rd.draw();
  if(id==='')home();
+ window.Earth?.draw(id);
 }
 /* textareitir halda því sem skrifað var eða valið, en hreinsast þegar farið er á aðra síðu */
 function clearInputs(){for(const i of document.querySelectorAll('input[type=search]'))i.value='';for(const l of document.querySelectorAll('.res,#res'))l.hidden=true;const hs=$('hSearch');if(hs)hs.hidden=true}
@@ -236,7 +241,7 @@ function home(){
 }
 const rkey=()=>[st.from.lat,st.from.lon,st.to.lat,st.to.lon].join();
 $('hChange').addEventListener('click',()=>{$('hSearch').hidden=false;$('hq').focus()});
-attachSearch($('hq'),$('hres'),pl=>{$('hSearch').hidden=true;st.home={name:pl.name,sub:pl.sub||'',lat:pl.lat,lon:pl.lon};st.wx=null;home()},false);
+attachSearch($('hq'),$('hres'),pl=>{$('hSearch').hidden=true;st.home={name:pl.name,sub:pl.sub||'',lat:pl.lat,lon:pl.lon};st.wx=null;home();window.Earth?.draw('')},false);
 
 /* ================= VEÐUR ================= */
 const wx={map:null,
@@ -381,6 +386,9 @@ const rd={map:null,pickWhich:'to',
  }
 };
 
+/* það sem earth.js (Jörðin) notar héðan */
+window.Thor={$,esc,cap,one:n=>n%10===1&&n%100!==11,DAYS,DAYS_S,MON,kmD,ISL,icon,wDesc,tStr,makeMap,setMapMode,mapMode,attachSearch,nameFor,nmLabel,DEF_HOME,st,get L(){return L}};
+
 /* ---------- ræsing ---------- */
 document.addEventListener('click',e=>{const b=e.target.closest('.mmode button');if(b)setMapMode(b.dataset.m)});
 document.documentElement.dataset.map='land';
@@ -411,7 +419,7 @@ function boot(data){
  S.start(data||{});
  show();
  Promise.all([getJSON('data/iceland.json'),getLive(),getJSON('data/relief.json')]).then(([ice,live,rel])=>{ICE=ice;RELIEF=rel;setMapMode(mapMode());L=live;townIdx=L.p.map((p,i)=>p.k==='t'?i:-1).filter(i=>i>=0);upd();
-  wx.map?.fit();rd.map?.fit();show();
+  wx.map?.fit();rd.map?.fit();window.Earth?.fit();show();
   return getJSON('data/roads.json',n=>{const e=$('rload');if(e)e.textContent='Hleð vegakorti… '+Math.round(n/1024)+' kB'})}).then(roads=>{G=Router.build(roads);const e=$('rload');if(e)e.remove();show()})
  .catch(e=>{console.log('gagnavilla',e);$('upd').textContent='Ekki tókst að sækja veður- og færðargögn.'});
 }

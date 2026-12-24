@@ -88,8 +88,9 @@ body.mapbig{overflow:hidden}
 <body>
 <div class="bar"><div class="wrap">
  <a class="brand" href="#"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="17" r="7" fill="#ffe9a6"/><path d="M2 24h26" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><path d="M4 22a11 11 0 0 1 22 0" fill="none" stroke="#fff" stroke-width="1.6" stroke-dasharray="2 3"/></svg>Þór</a>
- <nav aria-label="Flipar"><a href="#" data-tab="">Forsíða</a><a href="#vedur" data-tab="vedur">Veður</a><a href="#faerd" data-tab="faerd">Færð</a><a href="#solarhaed" data-tab="solarhaed">Sólarhæð</a></nav>
+ <nav aria-label="Flipar"><a href="#" data-tab="">Forsíða</a><a href="#vedur" data-tab="vedur">Veður</a><a href="#faerd" data-tab="faerd">Færð</a><a href="#jordin" data-tab="jordin">Jörðin</a></nav>
 </div></div>
+<div class="enav" id="enav" hidden><div class="wrap" role="navigation" aria-label="Undirflipar Jarðarinnar"><a href="#solarhaed" data-tab="solarhaed">Sólin</a><a href="#tunglid" data-tab="tunglid">Tunglið</a><a href="#flodatafla" data-tab="flodatafla">Flóðatafla</a><a href="#jardhraeringar" data-tab="jardhraeringar">Jarðhræringar</a><a href="#nordurljos" data-tab="nordurljos">Norðurljós</a></div></div>
 
 <style>
 #home{background:linear-gradient(180deg,var(--sky1) 0,var(--sky2) 340px,var(--bg) 340px);transition:background .6s}
@@ -128,6 +129,10 @@ body.mapbig{overflow:hidden}
   <div class="card"><h2>Veðrið núna</h2><div id="hWx"><p class="wait">Sæki veðurspá…</p></div><div class="go"><a class="btn" href="#vedur">Sjá veðurspá</a></div></div>
   <div class="card"><h2>Færð</h2><div class="rname" id="hRdName"></div><div id="hRd"><p class="wait">Sæki færð…</p></div><div class="go"><a class="btn" href="#faerd">Sjá leiðina</a></div></div>
   <div class="card c-sun"><div><h2 style="margin:0 0 6px">Sólin í dag</h2><div class="num" id="hSunDeg"></div></div><div><p id="hSunChg"></p><p id="hSunLen"></p></div><a class="btn lt" href="#solarhaed">Sjá sólarhæð</a></div>
+  <div class="card"><h2>Tunglið</h2><div id="hMoon"></div><div class="go"><a class="btn" href="#tunglid">Sjá tunglið</a></div></div>
+  <div class="card"><h2>Flóðatafla</h2><div class="rname" id="hTidePort"></div><div id="hTide"></div><div class="go"><a class="btn" href="#flodatafla">Sjá flóðatöflu</a></div></div>
+  <div class="card"><h2>Jarðhræringar</h2><div id="hQuake"><p class="wait">Sæki jarðskjálfta…</p></div><div class="go"><a class="btn" href="#jardhraeringar">Sjá alla skjálfta</a></div></div>
+  <div class="card"><h2>Norðurljós</h2><div class="rname" id="hAurN"></div><div id="hAur"><p class="wait">Sæki spá…</p></div><div class="go"><a class="btn" href="#nordurljos">Sjá norðurljósaspá</a></div></div>
   <p class="upd" id="upd"></p>
  </div>
 </section>
@@ -390,11 +395,124 @@ footer{border-top:1px solid var(--line);color:var(--mut);font-size:14px;padding-
  <p class="note">Hæðin er reiknuð fyrir miðju sólar á sönnu hádegi, þegar sólin er hæst þann dag, með stjarnfræðiformúlum NOAA og venjulegu ljósbroti. Hún miðast við sléttan sjóndeildarhring, svo fjöll geta skyggt á sólina þótt hún sé ofan hans. Dagslengd miðast við sólarupprás og sólarlag.</p>
 </main>
 </section>
-<footer><div class="wrap">Veðurspá: Veðurstofa Noregs (<a href="https://api.met.no/">met.no</a>) · Færð og vegaveður: <a href="https://www.vegagerdin.is/">Vegagerðin</a> · Kort: Natural Earth · Staðanöfn: GeoNames. Gögn eru uppfærð á klukkutíma fresti. Athugaðu alltaf <a href="https://umferdin.is/">umferdin.is</a> og <a href="https://www.vedur.is/">vedur.is</a> áður en lagt er af stað.</div></footer>
+
+<style>
+/* ===== Jörðin: undirflipar, tungl, flóð, jarðhræringar, norðurljós ===== */
+.enav{background:#1a3468}
+.enav .wrap{display:flex;flex-wrap:wrap;gap:6px;padding-block:8px}
+.enav a{color:#fff;text-decoration:none;font-weight:700;font-size:17px;padding:8px 18px;border-radius:999px;min-height:46px;display:flex;align-items:center;justify-content:center}
+.enav a:hover{background:rgba(255,255,255,.14)}
+.enav a[aria-current=page]{background:#fff;color:var(--navy)}
+@media(max-width:640px){.enav .wrap{gap:4px}.enav a{font-size:16px;padding:6px 12px;flex:1 1 auto}}
+.esec{padding-block:clamp(22px,3vw,36px) 40px}
+.egap{margin-top:20px}
+.enote{margin-top:18px;max-width:75ch}
+.enum{font-size:clamp(40px,5vw,56px);font-weight:800}
+.echip{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:18px}
+.echip i{font-style:normal;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--acc);color:#fff}
+.echip i.dn{background:#2d5bd6}
+.edl{margin:18px 0 0}
+.edl div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 16px;padding:11px 0;border-top:1px solid var(--line)}
+.edl dt{color:var(--mut)}.edl dd{margin:0;font-weight:700}.edl small{font-weight:500;font-size:15px;opacity:.8;margin-left:4px}
+.night{background:radial-gradient(120% 120% at 25% 10%,#2b3f7d 0,#101a3d 55%,#0a1029 100%);color:#fff;position:relative;overflow:hidden}
+.night .edl div{border-color:rgba(255,255,255,.2)}.night .edl dt{color:#c6d2ee}
+#moNow{display:flex;align-items:center;gap:20px 30px;flex-wrap:wrap}
+#moNow>div:last-child{flex:1 1 210px}#moNow p{margin:14px 0 0;font-size:19px}
+.mopic svg{display:block;filter:drop-shadow(0 0 26px rgba(255,244,205,.35))}
+.mohead{font:800 clamp(32px,4vw,44px)/1.05 Manrope,sans-serif;margin-bottom:12px}
+.mocal{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px}
+.mocal li{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 2px 8px;border-radius:16px;text-align:center;background:#101a3d;color:#fff}
+.mocal span{font-size:15px}.mocal b{font-size:14px;line-height:1.2;min-height:17px}
+.mocal .key{background:#2b3f7d}.mocal .tod{outline:3px solid var(--acc)}
+@media(max-width:640px){.mocal{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}#moNow{justify-content:center;text-align:center}}
+.efacts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 30px}
+.efacts h3{font-size:19px;font-weight:800}.efacts p{margin:8px 0 0}
+@media(max-width:800px){.efacts{grid-template-columns:minmax(0,1fr)}}
+.tinow{display:flex;flex-wrap:wrap;align-items:center;gap:8px 22px}
+.titwo{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}
+.titwo>div{border-radius:18px;padding:16px 18px;color:#fff;display:flex;flex-direction:column;gap:3px}
+.titwo .hi{background:#1c5bbd}.titwo .lo{background:#25306f}
+.titwo span{font-weight:600;font-size:17px}.titwo b{font-size:clamp(34px,4vw,44px);font-weight:800;margin:4px 0}.titwo small{font-size:15px}
+@media(max-width:400px){.titwo>div{padding:14px 12px}}
+.eday{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.eday b{font-size:18px;min-width:12.5em;text-align:center}
+.eday button{min-width:52px;min-height:52px;border-radius:26px;border:2px solid var(--line);background:var(--card);color:var(--ink);font-size:20px;font-weight:700;cursor:pointer;padding:0 16px}
+@media(max-width:640px){.eday b{flex:1;min-width:0}}
+#tiChart{display:block;width:100%;height:300px;margin-top:14px;border-radius:16px;color:var(--ink)}
+.titab{width:100%;border-collapse:collapse}
+.titab th{text-align:left;color:var(--mut);font-size:16px;font-weight:600;padding:6px 8px 6px 0}
+.titab td{border-top:1px solid var(--line);padding:12px 8px 12px 0;vertical-align:top;font-weight:700}
+.titab td>small{display:block;font-weight:500;color:var(--mut);font-size:15px}
+.titab td span{display:inline-block;margin-right:26px;white-space:nowrap;font-weight:500}.titab td span b{font-size:20px}.titab td span small{color:var(--mut);font-size:15px}
+@media(max-width:640px){.titab td span{display:block;margin:0}.titab td:first-child{font-size:17px}}
+.hbr{cursor:pointer}.hbr .d{fill:#1c5bbd;stroke:#fff;stroke-width:2.5}.hbr.sel .d{fill:var(--acc)}
+.nml rect{fill:#fff;stroke:rgba(15,35,80,.25);stroke-width:1}.nml .nm{font:600 14px Inter,sans-serif;fill:#0f1722}
+.hbr.sel .nml rect{fill:var(--acc);stroke:#fff}.hbr.sel .nml .nm{fill:#fff;font-weight:700}
+.qm{display:grid;place-items:center;min-width:56px;height:56px;border-radius:50%;background:color-mix(in srgb,var(--c) 16%,transparent);border:3px solid var(--c);font:800 19px/1 Manrope,sans-serif}
+.qbig{display:flex;align-items:center;gap:14px;margin-top:18px}.qbig small{display:block;color:var(--mut);font-size:15px}.qbig b{font-size:19px}
+.qlst li{cursor:pointer}.qlst .st small{font-weight:500}
+@media(max-width:600px){.qlst li>.qm{align-self:start}.qlst li>.st{display:flex;gap:6px;align-items:baseline;font-size:15px}.qlst li>.st small{font-size:15px}}
+#quMore{margin-top:18px}
+.qk{cursor:pointer}.qt{font:800 14px Manrope,sans-serif;fill:#fff;paint-order:stroke;stroke:rgba(0,0,0,.45);stroke-width:3px}
+.elegend i{width:15px;height:15px;border-radius:50%}
+.efil{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-bottom:12px}.efil>span{font-weight:700;min-width:3.4em}
+.eseg{display:inline-flex;flex-wrap:wrap;gap:4px;background:var(--bg);border:2px solid var(--line);border-radius:28px;padding:4px}
+.eseg button{border:0;background:none;color:var(--ink);font-weight:700;font-size:17px;min-height:46px;padding:0 18px;border-radius:999px;cursor:pointer}
+.eseg button[aria-pressed=true]{background:var(--navy);color:#fff}
+@media(max-width:640px){.eseg{display:flex;width:100%}.eseg button{flex:1 1 auto;padding:0 8px;font-size:16px}}
+.enights{background:var(--card);margin-bottom:18px}
+.aur{padding-top:0;display:block}
+#auArt{margin-inline:calc(-1*clamp(20px,3vw,30px))}.aart{display:block;width:100%;height:190px}
+#auNow .verdict{margin-top:18px}
+.aup{cursor:pointer}
+.auhrs{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:12px}
+.auhrs li{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}
+.auhrs span{color:var(--mut)}.auhrs b{font-size:18px;display:flex;align-items:center;gap:7px}.auhrs b::before{content:'';width:13px;height:13px;border-radius:50%;background:var(--c)}.auhrs small{color:var(--mut);font-size:15px}
+.auhrs .msg{grid-column:1/-1;color:var(--mut)}
+/* forsíðuspjöld */
+.ehome{display:flex;align-items:center;gap:20px}.mobg{border-radius:20px;background:radial-gradient(circle at 35% 25%,#2b3f7d,#0a1029);padding:10px;line-height:0}
+.ehead{font:800 clamp(30px,4vw,40px)/1.05 Manrope,sans-serif;margin-bottom:10px}
+.htide{display:flex;flex-wrap:wrap;gap:12px 40px;margin-bottom:14px}.htide span{display:block;color:var(--mut);font-weight:600;font-size:17px}.htide b{font-size:clamp(38px,5vw,52px);font-weight:800}
+#hTideSvg{display:block;width:100%;height:130px;margin-top:16px;border-radius:14px;color:var(--ink)}
+@media(max-width:640px){.titab{table-layout:fixed}.titab th:first-child{width:36%}.titab td:first-child{font-size:15.5px}.titab td{padding-right:4px}.titab td span b{font-size:18px}.titab td span small{font-size:14px}.auhrs{grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 8px}}
+.qlst .st{white-space:nowrap}
+</style>
+<section id="moon" class="wrap esec" hidden>
+ <div class="whead"><div><div class="src">Tunglið séð frá</div><h1 id="moName">Bíldudalur</h1></div><div class="srch"><svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6.5" fill="none" stroke="#4f5b6b" stroke-width="2.2"/><path d="M13.5 13.5 18 18" stroke="#4f5b6b" stroke-width="2.4" stroke-linecap="round"/></svg><input id="moq" type="search" autocomplete="off" placeholder="Leita að stað, t.d. Ísafjörður" aria-label="Leita að stað"><ul id="mores" class="res" role="listbox" hidden></ul></div></div>
+ <div class="wgrid"><div class="card night" id="moNow"></div><div class="card" id="moNext"></div></div>
+ <div class="card egap"><h2>Tunglið næstu fjórar vikur</h2><ul class="mocal" id="moCal"></ul></div>
+ <div class="card egap"><h2>Gott að vita</h2><div class="efacts"><div><h3>Stækkandi eða minnkandi?</h3><p>Tunglið stækkar frá nýju tungli að fullu og minnkar svo aftur. Hringurinn tekur um 29 og hálfan dag.</p></div><div><h3>Hvor hliðin er björt?</h3><p>Séð frá Íslandi er hægri hliðin björt þegar tunglið stækkar en sú vinstri þegar það minnkar.</p></div><div><h3>Tunglið og sjórinn</h3><p>Stórstreymt verður einum til tveimur dögum eftir fullt og nýtt tungl. Þá er munur flóðs og fjöru mestur.</p></div></div></div>
+</section>
+<section id="tide" class="wrap esec" hidden>
+ <div class="whead"><div><div class="src">Flóð og fjara</div><h1 id="tiName">Bíldudalur</h1><div class="src" id="tiWhy"></div></div><div class="srch"><svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6.5" fill="none" stroke="#4f5b6b" stroke-width="2.2"/><path d="M13.5 13.5 18 18" stroke="#4f5b6b" stroke-width="2.4" stroke-linecap="round"/></svg><input id="tiq" type="search" autocomplete="off" placeholder="Leita að höfn, t.d. Ísafjörður" aria-label="Leita að stað"><ul id="tires" class="res" role="listbox" hidden></ul></div></div>
+ <div class="wgrid"><div class="card" id="tiNow"></div><div><div class="mapbox"><svg class="map" id="tiMap" role="img" aria-label="Kort af höfnum á Íslandi. Smelltu til að velja höfn."></svg><div class="mmode" role="group" aria-label="Gerð korts"><button data-m="land" aria-pressed="true">Landakort</button><button data-m="simple" aria-pressed="false">Einfalt</button></div><button class="mbig" aria-pressed="false">Stækka kort</button><div class="mz"><button id="tizin" aria-label="Þysja inn">+</button><button id="tizout" aria-label="Þysja út">−</button></div></div><div class="maphint">Smelltu á höfn á kortinu til að velja hana.</div></div></div>
+ <div class="card egap"><h2>Sjávarhæð yfir daginn</h2><div class="eday"><button id="tiPrev" aria-label="Fyrri dagur">‹</button><b id="tiDay"></b><button id="tiNext" aria-label="Næsti dagur">›</button><button id="tiToday" hidden>Í dag</button></div><svg id="tiChart" role="img" aria-label="Línurit yfir sjávarhæð dagsins með tíma flóðs og fjöru"></svg></div>
+ <div class="card egap"><h2>Flóðatafla næstu 7 daga</h2><table class="titab" id="tiTab"></table></div>
+ <p class="src enote">Tímar og hæðir eru úr sjávarfallatöflum Landhelgisgæslunnar. Veður hefur áhrif: lágur loftþrýstingur og hvass vindur af hafi hækka sjóinn. Ekki ætlað til siglinga.</p>
+</section>
+<section id="quake" class="wrap esec" hidden>
+ <div class="whead"><div><div class="src">Jarðskjálftar á Íslandi</div><h1>Jarðhræringar</h1></div></div>
+ <div class="wgrid"><div class="card"><div id="quHead"></div></div><div><div class="mapbox"><svg class="map" id="quMap" role="img" aria-label="Kort af jarðskjálftum á Íslandi"></svg><div class="mmode" role="group" aria-label="Gerð korts"><button data-m="land" aria-pressed="true">Landakort</button><button data-m="simple" aria-pressed="false">Einfalt</button></div><button class="mbig" aria-pressed="false">Stækka kort</button><div class="mz"><button id="quzin" aria-label="Þysja inn">+</button><button id="quzout" aria-label="Þysja út">−</button></div></div><div class="maphint" id="quInfo"></div><div class="legend elegend"><span style="--c:#c81e1e"><i></i>Síðustu 4 klst.</span><span style="--c:#f07c1b"><i></i>Síðasti sólarhringur</span><span style="--c:#e6b400"><i></i>Síðustu 2 dagar</span><span style="--c:#2f6fd6"><i></i>Eldri</span></div></div></div>
+ <div class="card egap"><h2>Allir skráðir skjálftar</h2>
+  <div class="efil"><span>Tími</span><div class="eseg" id="quT"><button data-v="24" aria-pressed="false">1 dagur</button><button data-v="48" aria-pressed="true">2 dagar</button><button data-v="168" aria-pressed="false">7 dagar</button></div></div>
+  <div class="efil"><span>Stærð</span><div class="eseg" id="quS"><button data-v="-9" aria-pressed="true">Allir</button><button data-v="1" aria-pressed="false">Yfir 1</button><button data-v="2" aria-pressed="false">Yfir 2</button><button data-v="3" aria-pressed="false">Yfir 3</button></div></div>
+  <div class="src" id="quCount"></div><ul class="lst qlst" id="quList"></ul><button class="btn lt" id="quMore" hidden>Sýna fleiri</button></div>
+ <p class="src enote">Mælingar Veðurstofu Íslands. Nýjustu skjálftarnir geta breyst þegar farið er yfir þá. Fylgstu með tilkynningum á vedur.is og almannavarnir.is ef hætta er á ferðum.</p>
+</section>
+<section id="aur" class="wrap esec" hidden>
+ <div class="whead"><div><div class="src">Norðurljósaspá fyrir</div><h1 id="auName">Bíldudalur</h1></div><div class="srch"><svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6.5" fill="none" stroke="#4f5b6b" stroke-width="2.2"/><path d="M13.5 13.5 18 18" stroke="#4f5b6b" stroke-width="2.4" stroke-linecap="round"/></svg><input id="auq" type="search" autocomplete="off" placeholder="Leita að stað, t.d. Ísafjörður" aria-label="Leita að stað"><ul id="aures" class="res" role="listbox" hidden></ul></div></div>
+ <div class="eseg enights" id="auNights"></div>
+ <div class="wgrid"><div class="card night aur"><div id="auArt"></div><div id="auNow"></div></div><div><div class="mapbox"><svg class="map" id="auMap" role="img" aria-label="Kort af norðurljósaspá á Íslandi. Smelltu til að velja stað."></svg><div class="mmode" role="group" aria-label="Gerð korts"><button data-m="land" aria-pressed="true">Landakort</button><button data-m="simple" aria-pressed="false">Einfalt</button></div><button class="mbig" aria-pressed="false">Stækka kort</button><div class="mz"><button id="auzin" aria-label="Þysja inn">+</button><button id="auzout" aria-label="Þysja út">−</button></div></div><div class="legend elegend"><span style="--c:#1f9d55"><i></i>Góðar líkur</span><span style="--c:#e6b400"><i></i>Nokkrar líkur</span><span style="--c:#8a94a3"><i></i>Litlar líkur</span></div></div></div>
+ <div class="card egap"><h2>Líkur eftir klukkustundum</h2><ul class="auhrs" id="auHours"></ul></div>
+ <div class="card egap"><h2>Um norðurljós</h2><div class="efacts"><div><h3>Hvað eru þau?</h3><p>Rafhlaðnar agnir frá sólinni rekast á lofthjúp jarðar í um 100 til 300 km hæð. Þá lýsist loftið upp. Græni liturinn kemur frá súrefni.</p></div><div><h3>Hvenær sjást þau?</h3><p>Frá lokum ágúst fram í miðjan apríl þegar dimmt er og heiðskírt. Oftast sjást þau best milli kl. 21 og 2.</p></div><div><h3>Hvernig sjást þau best?</h3><p>Farðu frá götuljósum og leyfðu augunum að venjast myrkrinu í 10 til 15 mínútur. Klæddu þig vel.</p></div></div></div>
+ <p class="src enote">Líkurnar eru reiknaðar hér á síðunni úr virknispá NOAA (geimveðurstofu Bandaríkjanna), skýjaspá met.no og birtu á hverjum stað. Þær eru vísbending en ekki trygging.</p>
+</section>
+<footer><div class="wrap">Veðurspá: Veðurstofa Noregs (<a href="https://api.met.no/">met.no</a>) · Færð og vegaveður: <a href="https://www.vegagerdin.is/">Vegagerðin</a> · Jarðskjálftar: <a href="https://www.vedur.is/">Veðurstofa Íslands</a> · Sjávarföll: <a href="https://www.lhg.is/">Landhelgisgæslan</a> · Norðurljós: <a href="https://www.swpc.noaa.gov/">NOAA</a> · Kort: Natural Earth · Staðanöfn: GeoNames. Gögn eru uppfærð á klukkutíma fresti. Athugaðu alltaf <a href="https://umferdin.is/">umferdin.is</a> og <a href="https://www.vedur.is/">vedur.is</a> áður en lagt er af stað.</div></footer>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/topojson/3.0.2/topojson.min.js"></script>
 <script src="router.js"></script>
 <script src="sun.js"></script>
 <script src="app.js"></script>
+<script src="earth.js"></script>
 </body>
 </html>
