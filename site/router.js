@@ -41,12 +41,13 @@ function route(G,A,B,factor){
  while(h.length){const [d,u]=pop();if(u===t)break;if(d>dist[u])continue;
   for(const [v,len,li] of G.adj[u]){const w=len*(li>=0?fc[G.lines[li].b]:1),nd=d+w;if(nd<dist[v]){dist[v]=nd;prev[v]=u;pl[v]=li;push(nd,v)}}}
  if(!isFinite(dist[t]))return null;
- const pts=[],segs=[];let u=t,len=0;
+ const pts=[],segs=[],parts=[];let u=t,len=0; // parts: línubútar leiðarinnar eftir vegkafla, til að lita þá
  while(u!==s){const p=prev[u],li=pl[u];const l=km(G.pos[u],G.pos[p]);len+=l;pts.push(G.pos[u]);
+  {const b=li>=0?G.lines[li].b:-1,q=parts[parts.length-1];if(q&&(q.b===b||b<0))q.pts.push(G.pos[p]);else parts.push({b,pts:[G.pos[u],G.pos[p]]})}
   if(li>=0){const b=G.lines[li].b;const last=segs[segs.length-1];if(last&&last.b===b)last.km+=l;else segs.push({b,km:l})}else if(segs.length)segs[segs.length-1].km+=l;
   u=p}
  pts.push(G.pos[s]);pts.reverse();segs.reverse();
- return {pts,segs,km:len};
+ return {pts,segs,parts,km:len};
 }
 root.Router={build,route,nearest,km};
 })(typeof window!=='undefined'?window:globalThis);

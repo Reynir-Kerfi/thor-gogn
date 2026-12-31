@@ -106,13 +106,33 @@ tmp = OUT + '.tmp'
 json.dump(live, open(tmp, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 os.replace(tmp, OUT)
 
-# ---- Jörðin: jarðskjálftar (Veðurstofa Íslands) og norðurljósavirkni (NOAA) -> data/jord.json ----
-# Bilun hér stöðvar ekki veður og færð: þá gilda síðustu birtu gögn áfram.
-JORD = os.path.join(os.path.dirname(OUT), 'jord.json')
-
 def hours(s):
     t = dt.datetime.fromisoformat(s.replace('Z', '+00:00'))
     return (t if t.tzinfo else t.replace(tzinfo=dt.timezone.utc)).timestamp()
+
+# ---- Veðurviðvaranir (Veðurstofa Íslands, CAP) -> data/vidv.json ----
+# {u: sótt (s), v: [skeyti]}. Bilun stöðvar ekki annað. Þá gildir síðasta birta skrá áfram,
+# og finnist hún ekki verður engin skrá til, svo síðan segi ekki ranglega „engar viðvaranir“.
+VIDV = os.path.join(os.path.dirname(OUT), 'vidv.json')
+def warnings():
+    r = urllib.request.urlopen(urllib.request.Request('https://api.vedur.is/cap/v1/capbroker/active/detailed/all',
+                               headers={'User-Agent': UA, 'Accept': 'application/json'}), timeout=40)
+    b = r.read().decode('utf-8').strip()   # tómt svar = engin viðvörun í gildi
+    keep = ('identifier', 'msgtype', 'category', 'event_is', 'headline_is', 'description_is', 'onset', 'expires',
+            'parameter', 'geocode_is', 'polygon', 'area_id')
+    return [{k: x.get(k) for k in keep} for x in (json.loads(b) if b else [])]
+vidv = None
+try: vidv = {'u': int(time.time()), 'v': warnings()}
+except Exception as e:
+    print('villa viðvaranir', e, file=sys.stderr)
+    try: vidv = get('https://vedur.kerfi.pro/data/vidv.json', tries=1)
+    except Exception: pass
+if vidv: json.dump(vidv, open(VIDV, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+print('Viðvaranir:', len(vidv['v']) if vidv else 'náðust ekki')
+
+# ---- Jörðin: jarðskjálftar (Veðurstofa Íslands) og norðurljósavirkni (NOAA) -> data/jord.json ----
+# Bilun hér stöðvar ekki veður og færð: þá gilda síðustu birtu gögn áfram.
+JORD = os.path.join(os.path.dirname(OUT), 'jord.json')
 
 def quakes():
     """[tími (s), stærð, dýpi, breidd, lengd, svæði, e = skjálfti / x = sprenging, 1 = óyfirfarinn], síðustu 7 dagar"""
