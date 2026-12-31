@@ -84,10 +84,14 @@ footer a{color:inherit}
 body.mapbig{overflow:hidden}
 /* tímasleði á stækkuðu korti */
 .mtl{display:none}
-.mapfull .mtl{display:block;position:absolute;left:50%;transform:translateX(-50%);width:min(860px,calc(100% - 20px));bottom:max(10px,env(safe-area-inset-bottom));z-index:3;padding:12px 14px 8px;border-radius:22px;background:var(--card);color:var(--ink);box-shadow:0 8px 30px rgba(0,0,0,.35)}
+.mapfull .mtl{display:block;position:absolute;left:50%;transform:translateX(-50%);width:min(880px,calc(100% - 20px));bottom:max(10px,env(safe-area-inset-bottom));z-index:3;padding:7px 12px 5px;border-radius:18px;background:var(--card);color:var(--ink);box-shadow:0 8px 30px rgba(0,0,0,.35)}
 .mapfull .mtl .tlrow{flex-wrap:nowrap}.mapfull .mtl .tlrow .sl{order:0;flex-basis:0}
-.mapfull .mbig{bottom:calc(var(--tlh,0px) + 22px)}
-@media(max-width:640px){.mapfull .mtl .tlrow{flex-wrap:wrap}.mapfull .mtl .tlrow .sl{order:-1;flex-basis:100%}.mapfull .mtl .tplay{flex:1}}
+.mapfull .mtl .mbig{position:static;flex:none;border:0;background:var(--navy);color:#fff;font-size:15px;padding:0 14px 0 12px;box-shadow:none;white-space:nowrap}
+/* nettari sleði á stóru korti; takkar þó 44 px svo auðvelt sé að hitta á þá */
+.mapfull .mtl .tlrow{gap:8px}.mapfull .mtl .tlrow>button{min-width:44px;min-height:44px;margin-top:10px;font-size:20px}.mapfull .mtl .tlrow>.tplay,.mapfull .mtl .tlrow>.mbig{font-size:15px;padding:0 14px}
+.mtl .sl{padding-top:28px}.mtl .when{font-size:14px;padding:5px 9px;border-radius:8px}.mtl .tslide{height:32px}.mtl .ticks{height:18px;margin:-2px 13px 0}.mtl .ticks span{font-size:13px;line-height:18px}
+.mtl input[type=range]::-webkit-slider-runnable-track{height:8px}.mtl input[type=range]::-webkit-slider-thumb{width:26px;height:26px;margin-top:-9px;border-width:4px}.mtl input[type=range]::-moz-range-track{height:8px}.mtl input[type=range]::-moz-range-thumb{width:18px;height:18px;border-width:4px}
+@media(max-width:640px){.mapfull .mtl .tlrow{flex-wrap:wrap}.mapfull .mtl .tlrow .sl{order:-1;flex-basis:100%}.mapfull .mtl .tplay{flex:1}.mapfull .mtl .tlrow{gap:0 8px}.mapfull .mtl .tlrow>button{margin:2px 0 4px}}
 /* veðurviðvaranir */
 .wa{stroke-width:2;vector-effect:non-scaling-stroke}
 .wa.gul{fill:#ffd400;stroke:#9a7400}.wa.app{fill:#ff8a00;stroke:#8f4700}.wa.rau{fill:#e01b1b;stroke:#7d0c0c}

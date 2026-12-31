@@ -198,7 +198,7 @@ class TimeLine{
   const q=c=>host.querySelector(c),v={host,sl:q('.tslide'),when:q('.when'),ticks:q('.ticks'),play:q('.tplay')};this.v.push(v);
   v.sl.addEventListener('input',()=>{this.stop();const x=+v.sl.value;let j=0;while(j<this.n-1&&this.off[j+1]<=x)j++;this.drag=v;this.on(j);this.drag=null});
   q('.tprev').onclick=()=>{this.stop();this.on(Math.max(0,this.i-1))};q('.tnext').onclick=()=>{this.stop();this.on(Math.min(this.n-1,this.i+1))};v.play.onclick=()=>this.play();
-  new ResizeObserver(()=>{this.place(v);const b=host.closest('.mapbox');if(b)b.style.setProperty('--tlh',host.offsetHeight+'px')}).observe(host);
+  new ResizeObserver(()=>{this.place(v)}).observe(host);
  }
  setup(hrs){
   this.hrs=hrs;this.n=hrs.length;this.off=hrs.map(t=>t-hrs[0]);const T=this.off[this.n-1]||1;
@@ -207,7 +207,7 @@ class TimeLine{
  }
  sync(i){this.i=i;const h=this.hrs[i];if(h==null)return;const t=i===0?'Núna':cap(dayLabel(h))+' kl. '+hh(hOf(h));
   for(const v of this.v){if(this.drag!==v)v.sl.value=this.off[i];v.sl.setAttribute('aria-valuetext',t);v.when.textContent=t;this.place(v)}}
- place(v){const w=v.sl.clientWidth;if(!w)return;const f=this.off[this.i]/Math.max(1,this.off[this.n-1]),bw=v.when.offsetWidth,tx=18+f*(w-36),x=Math.max(bw/2,Math.min(w-bw/2,tx));v.when.style.left=x+'px';v.when.style.setProperty('--t',(tx-x+bw/2)+'px')}
+ place(v){const w=v.sl.clientWidth;if(!w)return;const f=this.off[this.i]/Math.max(1,this.off[this.n-1]),bw=v.when.offsetWidth,th=v.host.classList.contains('mtl')?13:18,tx=th+f*(w-2*th),x=Math.max(bw/2,Math.min(w-bw/2,tx));v.when.style.left=x+'px';v.when.style.setProperty('--t',(tx-x+bw/2)+'px')}
  stop(){if(this.timer){clearInterval(this.timer);this.timer=null;for(const v of this.v)v.play.textContent='▶ Spila'}}
  play(){if(this.timer){this.stop();return}for(const v of this.v)v.play.textContent='❚❚ Stöðva';if(this.i>=this.n-1)this.on(0);
   this.timer=setInterval(()=>{if(this.i>=this.n-1){this.stop();return}this.on(this.i+1)},matchMedia('(prefers-reduced-motion: reduce)').matches?900:450)}
@@ -531,7 +531,10 @@ window.Thor={$,esc,cap,one:n=>n%10===1&&n%100!==11,DAYS,DAYS_S,MON,kmD,ISL,icon,
 document.addEventListener('click',e=>{const b=e.target.closest('.mmode button');if(b)setMapMode(b.dataset.m)});
 document.documentElement.dataset.map='land';
 /* stækka / minnka kort */
-function bigToggle(box,on){const b=box.querySelector('.mbig');on=on??!box.classList.contains('mapfull');box.classList.toggle('mapfull',on);document.body.classList.toggle('mapbig',on);b.textContent=on?'Minnka kort':'Stækka kort';b.setAttribute('aria-pressed',on);if(on)b.focus();box.querySelector('.winfo')?.setAttribute('hidden','')}
+function bigToggle(box,on){const b=box.querySelector('.mbig');on=on??!box.classList.contains('mapfull');box.classList.toggle('mapfull',on);document.body.classList.toggle('mapbig',on);b.textContent=on?'Minnka kort':'Stækka kort';b.setAttribute('aria-pressed',on);
+ // á stóru korti er takkinn í línu við tímasleðann, annars á kortinu sjálfu
+ const bar=box.querySelector('.mtl');if(bar){if(on)bar.querySelector('.tlrow').prepend(b);else bar.before(b)}
+ if(on)b.focus();box.querySelector('.winfo')?.setAttribute('hidden','')}
 document.addEventListener('click',e=>{const b=e.target.closest('.mbig');if(b)bigToggle(b.closest('.mapbox,#gbox'))});
 addEventListener('keydown',e=>{if(e.key==='Escape'){const o=document.querySelector('.mapfull');if(o)bigToggle(o,false)}});
 addEventListener('hashchange',()=>{const o=document.querySelector('.mapfull');if(o)bigToggle(o,false)});
